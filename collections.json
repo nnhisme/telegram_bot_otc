@@ -1,0 +1,173 @@
+{
+  "collections": [
+    {
+      "name": "countries",
+      "fields": {
+        "code": "string (unique)",
+        "nameVi": "string",
+        "nameEn": "string",
+        "nameJa": "string",
+        "flag": "string",
+        "fiat": "string",
+        "fiatSymbol": "string",
+        "minAmount": "number",
+        "maxAmount": "number",
+        "adminGroupId": "string|null (Telegram admin group chat id)",
+        "isActive": "boolean",
+        "createdAt": "date",
+        "updatedAt": "date"
+      },
+      "indexes": ["code (unique)", "isActive", "adminGroupId"],
+      "notes": "Seeded from constants.js; used by bot and CMS"
+    },
+    {
+      "name": "cities",
+      "fields": {
+        "code": "string",
+        "countryCode": "string",
+        "nameVi": "string",
+        "nameEn": "string",
+        "nameJa": "string",
+        "isActive": "boolean",
+        "createdAt": "date",
+        "updatedAt": "date"
+      },
+      "indexes": ["countryCode + code (unique)", "countryCode, isActive"],
+      "notes": "Locations for countries; referenced by orders.location"
+    },
+    {
+      "name": "fee_rules",
+      "fields": {
+        "countryCode": "string (required)",
+        "cityCode": "string (required)",
+        "buyFeePercent": "number",
+        "sellFeePercent": "number",
+        "isActive": "boolean",
+        "createdAt": "date",
+        "updatedAt": "date"
+      },
+      "indexes": ["countryCode + cityCode (unique)", "countryCode, isActive"],
+      "notes": "Fee rules per city. Use GET /api/fee-rules/by-location?countryCode=VN&cityCode=HN to get fee for Bot"
+    },
+    {
+      "name": "cryptos",
+      "fields": {
+        "code": "string (unique)",
+        "name": "string",
+        "emoji": "string",
+        "precision": "number",
+        "networks": "array of { code, name, minAddressLength, maxAddressLength }",
+        "coingeckoId": "string",
+        "isActive": "boolean",
+        "createdAt": "date",
+        "updatedAt": "date"
+      },
+      "indexes": ["code (unique)", "isActive"],
+      "notes": "Crypto list + network configs; used for calculations and validation"
+    },
+    {
+      "name": "orders",
+      "fields": {
+        "orderCode": "string (unique)",
+        "userId": "number",
+        "username": "string|null",
+        "firstName": "string|null",
+        "lastName": "string|null",
+        "country": "string",
+        "location": "string|null",
+        "fiat": "string",
+        "txType": "string ('BUY'|'SELL')",
+        "crypto": "string",
+        "amount": "number",
+        "exchangeRate": "number",
+        "feePercent": "number",
+        "feeAmount": "number",
+        "cryptoAmount": "number",
+        "totalFiat": "number",
+        "paymentMethod": "string ('BANK'|'CASH')",
+        "walletAddress": "string|null",
+        "network": "string|null",
+        "bankInfo": "object|null",
+        "contactInfo": "object|null",
+        "depositCode": "string|null",
+        "depositRequired": "boolean",
+        "language": "string",
+        "status": "string ('PENDING'|'COMPLETED'|'CANCELLED')",
+        "submittedAt": "date",
+        "createdAt": "date",
+        "updatedAt": "date"
+      },
+      "indexes": [
+        "orderCode (unique)",
+        "userId",
+        "createdAt (desc)",
+        "status",
+        "status + createdAt",
+        "country + status"
+      ],
+      "notes": "Existing collection used by Telegram bot; DO NOT rename or change structure without migration"
+    },
+    {
+      "name": "admin_users",
+      "fields": {
+        "email": "string (unique)",
+        "password": "string (hashed)",
+        "fullName": "string",
+        "role": "string ('superadmin'|'admin')",
+        "isActive": "boolean",
+        "createdAt": "date",
+        "updatedAt": "date"
+      },
+      "indexes": ["email (unique)", "role, isActive"],
+      "notes": "CMS admin accounts; only login (no public signup)"
+    },
+    {
+      "name": "telegram_users",
+      "fields": {
+        "userId": "number (unique)",
+        "username": "string|null",
+        "firstName": "string|null",
+        "lastName": "string|null",
+        "referralCode": "string (unique)",
+        "referredBy": "number|null",
+        "commissionPercent": "number",
+        "totalReferrals": "number",
+        "totalCommissionEarned": "number",
+        "totalCommissionPending": "number",
+        "isActive": "boolean",
+        "createdAt": "date",
+        "updatedAt": "date"
+      },
+      "indexes": ["userId (unique)", "referralCode (unique)", "referredBy"],
+      "notes": "Telegram bot users with referral tracking; denormalized stats for performance"
+    },
+    {
+      "name": "referral_commissions",
+      "fields": {
+        "orderId": "ObjectId (ref: orders, unique)",
+        "orderCode": "string",
+        "referrerId": "number",
+        "referrerUsername": "string|null",
+        "referredUserId": "number",
+        "referredUsername": "string|null",
+        "orderFeeAmount": "number",
+        "commissionPercent": "number",
+        "commissionAmount": "number",
+        "currency": "string",
+        "status": "string ('PENDING'|'APPROVED'|'PAID'|'CANCELLED')",
+        "note": "string|null",
+        "createdAt": "date",
+        "updatedAt": "date"
+      },
+      "indexes": [
+        "orderId (unique)",
+        "referrerId",
+        "referredUserId",
+        "status",
+        "referrerId + status",
+        "createdAt (desc)"
+      ],
+      "notes": "Commission records for referral rewards; tracks each order's commission"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "name": "telegram-crypto-otc-bot",
+  "version": "1.0.0",
+  "description": "Telegram Bot for OTC Crypto Trading with State Machine",
+  "main": "src/bot.js",
+  "scripts": {
+    "dev": "nodemon src/bot.js",
+    "start": "node src/bot.js",
+    "start:pm2": "pm2 start ecosystem.config.js",
+    "test": "jest --verbose",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
+  },
+  "keywords": [
+    "telegram",
+    "bot",
+    "crypto",
+    "otc"
+  ],
+  "author": "nnhisme",
+  "license": "MIT",
+  "dependencies": {
+    "@grammyjs/storage-redis": "^2.5.1",
+    "axios": "^1.6.5",
+    "dotenv": "^17.2.3",
+    "grammy": "^1.39.2",
+    "i18next": "^25.8.0",
+    "mongodb": "^6.3.0",
+    "redis": "^4.6.12"
+  },
+  "devDependencies": {
+    "jest": "^30.3.0",
+    "nodemon": "^3.1.11"
+  }
+}
